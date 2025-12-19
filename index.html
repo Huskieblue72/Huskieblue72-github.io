@@ -54,168 +54,74 @@
 <body>
 
 <div class="box">
-  <h2>Select Your Alliance Flight</h2>
-
-  <label for="airline">Airline</label>
-  <select id="airline">
-    <option value="AM">Americano</option>
-    <option value="BA">Britain Airways</option>
-    <option value="CP">Cafe Pacific</option>
-    <option value="IB">Ideria</option>
-    <option value="QA">Oantas</option>
-    <option value="QR">Oatar</option>
-  </select>
-
-  <label for="aircraft">Aircraft</label>
-  <select id="aircraft">
-    <option>A220</option>
-    <option>A320</option>
-    <option>A330</option>
-    <option>A340</option>
-    <option>A350</option>
-    <option>A380</option>
-    <option>ATR 72</option>
-    <option>B707</option>
-    <option>B727</option>
-    <option>B737</option>
-    <option>B747</option>
-    <option>B757</option>
-    <option>B767</option>
-    <option>B777</option>
-    <option>B787</option>
-    <option>CRJ700</option>
-    <option>Q400</option>
-    <option>CONCORDE</option>
-    <option>DC10</option>
-    <option>MD11</option>
-    <option>MD90</option>
-    <option>E190</option>
-    <option>LOCKHEED TRISTAR</option>
-  </select>
-
-  <label for="departure">Departure Airport</label>
-  <select id="departure">
-    <option>IRFD</option>
-    <option>IPPH</option>
-    <option>ITKO</option>
-    <option>ILAR</option>
-    <option>ISAU</option>
-    <option>IPAP</option>
-    <option>IMLR</option>
-    <option>IIAB</option>
-    <option>IGRV</option>
-    <option>IBTH</option>
-  </select>
-
-  <label for="arrival">Arrival Airport</label>
-  <select id="arrival">
-    <option>IRFD</option>
-    <option>IPPH</option>
-    <option>ITKO</option>
-    <option>ILAR</option>
-    <option>ISAU</option>
-    <option>IPAP</option>
-    <option>IMLR</option>
-    <option>IIAB</option>
-    <option>IGRV</option>
-    <option>IBTH</option>
-  </select>
-
-  <button onclick="fly()">Fly This Route</button>
-</div>
-
+  
 <script>
-function fly() {
-  const airline = document.getElementById("airline").value;
-  const aircraft = document.getElementById("aircraft").value;
-  const dep = document.getElementById("departure").value;
-  const arr = document.getElementById("arrival").value;
+const airlines = [
+  { code: "AM", name: "Americano" },
+  { code: "BA", name: "Britain Airways" },
+  { code: "CP", name: "Cafe Pacific" },
+  { code: "IB", name: "Ideria" },
+  { code: "QA", name: "Oantas" },
+  { code: "QR", name: "Oatar" }
+];
 
-  if (dep === arr) {
-    alert("Departure and arrival airports cannot be the same.");
-    return;
-  }
+const aircraft = [
+  "A220","A320","A330","A340","A350","A380",
+  "B707","B727","B737","B747","B757","B767",
+  "B777","B787","CRJ700","Q400","E190",
+  "CONCORDE","DC10","MD11","MD90","LOCKHEED TRISTAR"
+];
 
-  const command = `!claim ${airline} ${dep}-${arr} ${aircraft}`;
+const airports = [
+  "IRFD","IPPH","ITKO","ILAR","ISAU",
+  "IPAP","IMLR","IIAB","IGRV","IBTH"
+];
 
-  navigator.clipboard.writeText(command);
-
-  alert(
-    "Flight selected!\n\n" +
-    "Command copied to clipboard:\n" +
-    command + "\n\n" +
-    "Paste this into Discord to fly the route."
-  );
+function randomItem(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
 }
+
+function generateFlights(count = 40) {
+  const board = document.getElementById("flightBoard");
+  board.innerHTML = "";
+
+  for (let i = 0; i < count; i++) {
+    let dep = randomItem(airports);
+    let arr;
+    do {
+      arr = randomItem(airports);
+    } while (arr === dep);
+
+    const al = randomItem(airlines);
+    const ac = randomItem(aircraft);
+    const command = `!claim ${al.code} ${dep}-${arr} ${ac}`;
+
+    const card = document.createElement("div");
+    card.className = "flight-card";
+    card.innerHTML = `
+      <strong>${al.name}</strong>
+      ${dep} → ${arr}<br>
+      Aircraft: ${ac}
+    `;
+
+    card.onclick = () => {
+      navigator.clipboard.writeText(command);
+      alert(
+        "Flight selected!\n\n" +
+        "Command copied:\n" +
+        command
+      );
+
+      // Refresh flights after selection
+      generateFlights(40);
+    };
+
+    board.appendChild(card);
+  }
+}
+
+// Generate flights on page load
+generateFlights(40);
 </script>
 
-</body>
-</html>
-<style>
-  body {
-    font-family: Arial, sans-serif;
-    margin: 0;
-    min-height: 100vh;
-    color: white;
-  }
-
-  /* Blurry aircraft background */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background: url("background.jpg") center / cover no-repeat;
-    filter: blur(15px);
-    transform: scale(1.1);
-    z-index: -2;
-  }
-
-  /* Dark overlay for readability */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.6);
-    z-index: -1;
-  }
-
-  .box {
-    max-width: 450px;
-    margin: 80px auto;
-    background: rgba(21, 27, 46, 0.88);
-    backdrop-filter: blur(6px);
-    padding: 25px;
-    border-radius: 16px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
-  }
-
-  h2 {
-    text-align: center;
-    margin-bottom: 20px;
-  }
-
-  label {
-    display: block;
-    margin-top: 15px;
-    margin-bottom: 5px;
-  }
-
-  select, button {
-    width: 100%;
-    padding: 10px;
-    border-radius: 6px;
-    border: none;
-    font-size: 15px;
-  }
-
-  button {
-    margin-top: 20px;
-    background: #1e90ff;
-    color: white;
-    cursor: pointer;
-  }
-
-  button:hover {
-    background: #3aa0ff;
-  }
-</style>
+ 
