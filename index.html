@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Virtual Alliance Flights</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #0b0f1a;
+      color: white;
+      padding: 40px;
+    }
+
+    select, button {
+      padding: 10px;
+      margin-top: 10px;
+      width: 100%;
+    }
+
+    .box {
+      max-width: 400px;
+      margin: auto;
+      background: #151b2e;
+      padding: 20px;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>Select Your Flight</h2>
+
+  <label>Airline</label>
+  <select id="airline">
+    <option value="AA">Airline Alpha</option>
+    <option value="BB">Bravo Airways</option>
+  </select>
+
+  <label>Route</label>
+  <select id="route">
+    <option value="JFK-LAX">JFK → LAX</option>
+    <option value="LHR-CDG">LHR → CDG</option>
+  </select>
+
+  <button onclick="fly()">Fly This Route</button>
+</div>
+
+<script>
+function fly() {
+  const airline = document.getElementById("airline").value;
+  const route = document.getElementById("route").value;
+
+  const flightCode = airline + "-" + route;
+
+  navigator.clipboard.writeText("!claim " + flightCode);
+
+  alert(
+    "Flight selected!\n\n" +
+    "Command copied to clipboard:\n" +
+    "!claim " + flightCode + "\n\n" +
+    "Paste this in Discord to fly."
+  );
+}
+</script>
+
+</body>
+</html>
+
