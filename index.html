@@ -1,45 +1,97 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Virtual Alliance Flights</title>
+  <meta charset="UTF-8">
+  <title>Alliance Flight Selector</title>
+
   <style>
     body {
-      font-family: Arial;
+      font-family: Arial, sans-serif;
       background: #0b0f1a;
       color: white;
       padding: 40px;
     }
 
-    select, button {
-      padding: 10px;
-      margin-top: 10px;
-      width: 100%;
-    }
-
     .box {
-      max-width: 400px;
+      max-width: 420px;
       margin: auto;
       background: #151b2e;
-      padding: 20px;
-      border-radius: 12px;
+      padding: 25px;
+      border-radius: 14px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      margin-bottom: 5px;
+    }
+
+    select, button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 15px;
+    }
+
+    button {
+      margin-top: 20px;
+      background: #1e90ff;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #3aa0ff;
     }
   </style>
 </head>
 <body>
 
 <div class="box">
-  <h2>Select Your Flight</h2>
+  <h2>Select Your Alliance Flight</h2>
 
-  <label>Airline</label>
+  <label for="airline">Airline</label>
   <select id="airline">
-    <option value="AA">Airline Alpha</option>
-    <option value="BB">Bravo Airways</option>
+    <option value="AM">Americano</option>
+    <option value="BA">Britain Airways</option>
+    <option value="CP">Cafe Pacific</option>
+    <option value="IB">Ideria</option>
+    <option value="QA">Oantas</option>
+    <option value="QR">Oatar</option>
   </select>
 
-  <label>Route</label>
-  <select id="route">
-    <option value="JFK-LAX">JFK → LAX</option>
-    <option value="LHR-CDG">LHR → CDG</option>
+  <label for="departure">Departure Airport</label>
+  <select id="departure">
+    <option value="IRFD">IRFD</option>
+    <option value="IPPH">IPPH</option>
+    <option value="ITKO">ITKO</option>
+    <option value="ILAR">ILAR</option>
+    <option value="ISAU">ISAU</option>
+    <option value="IPAP">IPAP</option>
+    <option value="IMLR">IMLR</option>
+    <option value="IIAB">IIAB</option>
+    <option value="IGRV">IGRV</option>
+    <option value="IBTH">IBTH</option>
+  </select>
+
+  <label for="arrival">Arrival Airport</label>
+  <select id="arrival">
+    <option value="IRFD">IRFD</option>
+    <option value="IPPH">IPPH</option>
+    <option value="ITKO">ITKO</option>
+    <option value="ILAR">ILAR</option>
+    <option value="ISAU">ISAU</option>
+    <option value="IPAP">IPAP</option>
+    <option value="IMLR">IMLR</option>
+    <option value="IIAB">IIAB</option>
+    <option value="IGRV">IGRV</option>
+    <option value="IBTH">IBTH</option>
   </select>
 
   <button onclick="fly()">Fly This Route</button>
@@ -48,21 +100,12 @@
 <script>
 function fly() {
   const airline = document.getElementById("airline").value;
-  const route = document.getElementById("route").value;
+  const dep = document.getElementById("departure").value;
+  const arr = document.getElementById("arrival").value;
 
-  const flightCode = airline + "-" + route;
+  if (dep === arr) {
+    alert("Departure and arrival airports cannot be the same.");
+    return;
+  }
 
-  navigator.clipboard.writeText("!claim " + flightCode);
-
-  alert(
-    "Flight selected!\n\n" +
-    "Command copied to clipboard:\n" +
-    "!claim " + flightCode + "\n\n" +
-    "Paste this in Discord to fly."
-  );
-}
-</script>
-
-</body>
-</html>
-
+  const command = `!claim ${ai
