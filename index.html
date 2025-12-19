@@ -1,60 +1,3 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Alliance Flight Selector</title>
-
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #0b0f1a;
-      color: white;
-      padding: 40px;
-    }
-
-    .box {
-      max-width: 450px;
-      margin: auto;
-      background: #151b2e;
-      padding: 25px;
-      border-radius: 14px;
-    }
-
-    h2 {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    label {
-      display: block;
-      margin-top: 15px;
-      margin-bottom: 5px;
-    }
-
-    select, button {
-      width: 100%;
-      padding: 10px;
-      border-radius: 6px;
-      border: none;
-      font-size: 15px;
-    }
-
-    button {
-      margin-top: 20px;
-      background: #1e90ff;
-      color: white;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background: #3aa0ff;
-    }
-  </style>
-</head>
-<body>
-
-<div class="box">
-  
 <script>
 const airlines = [
   { code: "AM", name: "Americano" },
@@ -123,5 +66,3 @@ function generateFlights(count = 40) {
 // Generate flights on page load
 generateFlights(40);
 </script>
-
- 
