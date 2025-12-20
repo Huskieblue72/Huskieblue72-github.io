@@ -5,9 +5,7 @@
 <title>Flight Assignment Board</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -18,14 +16,12 @@ body {
   padding: 30px;
 }
 
-/* Grid for ~30 cards */
 .flight-board {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 20px;
 }
 
-/* Flight Card */
 .flight-card {
   background: linear-gradient(180deg, #1b2138, #0f1426);
   border-radius: 18px;
@@ -36,11 +32,9 @@ body {
   gap: 12px;
 }
 
-/* Header */
 .card-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
   font-size: 13px;
   opacity: .9;
 }
@@ -51,11 +45,9 @@ body {
   border-radius: 999px;
 }
 
-/* Route */
 .route {
   font-size: 20px;
   font-weight: 600;
-  letter-spacing: .5px;
 }
 
 .subroute {
@@ -63,7 +55,6 @@ body {
   opacity: .75;
 }
 
-/* Info Grid */
 .info {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -76,7 +67,6 @@ body {
   font-size: 11px;
 }
 
-/* Status tags */
 .tags {
   display: flex;
   gap: 8px;
@@ -89,7 +79,6 @@ body {
   font-size: 11px;
 }
 
-/* Buttons */
 .actions {
   display: flex;
   gap: 10px;
@@ -106,21 +95,11 @@ button {
   color: white;
 }
 
-.accept {
-  background: linear-gradient(180deg, #3ecf6d, #2fa95a);
-}
+.accept { background: linear-gradient(180deg, #3ecf6d, #2fa95a); }
+.push { background: #2b314d; }
+.decline { background: linear-gradient(180deg, #ff4b4b, #d93838); }
 
-.push {
-  background: #2b314d;
-}
-
-.decline {
-  background: linear-gradient(180deg, #ff4b4b, #d93838);
-}
-
-button:hover {
-  filter: brightness(1.1);
-}
+button:hover { filter: brightness(1.1); }
 </style>
 </head>
 
@@ -129,68 +108,76 @@ button:hover {
 <div class="flight-board" id="flightBoard"></div>
 
 <script>
-/* --- DATA (matches your existing structure) --- */
+/* ---------------- AIRLINE DEFINITIONS ---------------- */
 
 const airlines = [
-  { code: "BAW", name: "Britain Airways" },
-  { code: "AM", name: "Americano" },
-  { code: "CP", name: "Cafe Pacific" },
-  { code: "IB", name: "Ideria" },
-  { code: "QA", name: "Oantas" },
-  { code: "QR", name: "Oatar" }
+  {
+    name: "Americano",
+    callsign: "AAL",
+    aircraft: ["A320","A330","B737","B757","B767","B777","B787","CRJ700","E190"],
+    airports: ["IRFD","IPPH","ILAR","ITKO"]
+  },
+  {
+    name: "Britain Airways",
+    callsign: "BAW",
+    aircraft: ["A320","A350","A380","B737","B747","B757","B767","B777","B787","E190"],
+    airports: ["IRFD","IPPH","ILAR","ITKO"]
+  },
+  {
+    name: "Cafe Pacific",
+    callsign: "CPA",
+    aircraft: ["A330","A340","A350","B777"],
+    airports: ["IRFD","IPPH","ILAR","ITKO"]
+  },
+  {
+    name: "Ideria",
+    callsign: "IBE",
+    aircraft: ["A320","A330","A340","A350","B787"],
+    airports: ["IRFD","IPPH","ILAR","ITKO"]
+  },
+  {
+    name: "Oantas",
+    callsign: "QFA",
+    aircraft: ["A220","A320","A330","A350","A380","B737","B747","B787","E175"],
+    airports: ["IRFD","IPPH","ILAR","ITKO"]
+  },
+  {
+    name: "Oatar",
+    callsign: "QTR",
+    aircraft: ["A320","A330","A340","A350","A380","B737","B777","B787"],
+    airports: ["IRFD","IPPH","ILAR","ITKO"]
+  }
 ];
 
-const aircraft = [
-  "A220","A320","A330","A340","A350","A380",
-  "B707","B727","B737","B747","B757","B767",
-  "B777","B787","CRJ700","Q400","E190",
-  "DC10","MD11","MD90","LOCKHEED TRISTAR"
-];
-
-const airports = [
-  { code: "IPPH", name: "Perth Island" },
-  { code: "IMLR", name: "Rockford Island" },
-  { code: "IRFD", name: "Redfield" },
-  { code: "ITKO", name: "Tokyo Intl" },
-  { code: "ILAR", name: "Larson Field" },
-  { code: "ISAU", name: "Saint Aurora" },
-  { code: "IPAP", name: "Papua Intl" },
-  { code: "IIAB", name: "IAB Airport" },
-  { code: "IGRV", name: "Greenville" },
-  { code: "IBTH", name: "Bathurst" }
-];
-
-/* --- HELPERS --- */
+/* ---------------- HELPERS ---------------- */
 
 const rand = arr => arr[Math.floor(Math.random() * arr.length)];
 
-function randomTime() {
+function time() {
   const h = Math.floor(Math.random() * 24);
   const m = Math.floor(Math.random() / 2 * 60);
   return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
 }
 
-function randomGate() {
+function gate() {
   return "G" + (Math.floor(Math.random() * 20) + 1);
 }
 
-/* --- GENERATE FLIGHTS --- */
+/* ---------------- GENERATOR ---------------- */
 
 function generateFlights(count = 30) {
   const board = document.getElementById("flightBoard");
   board.innerHTML = "";
 
   for (let i = 0; i < count; i++) {
-    let dep = rand(airports);
-    let arr;
-    do { arr = rand(airports); } while (arr.code === dep.code);
-
     const airline = rand(airlines);
-    const ac = rand(aircraft);
-    const flightNo = airline.code + (800 + i);
 
-    const depTime = randomTime();
-    const arrTime = randomTime();
+    let dep = rand(airline.airports);
+    let arr;
+    do { arr = rand(airline.airports); } while (arr === dep);
+
+    const ac = rand(airline.aircraft);
+    const flightNo = airline.callsign + (Math.floor(1000 + Math.random() * 8000));
 
     const card = document.createElement("div");
     card.className = "flight-card";
@@ -200,17 +187,17 @@ function generateFlights(count = 30) {
         <span>Departs in ${Math.floor(Math.random()*30)+1}m</span>
       </div>
 
-      <div class="route">${dep.code} → ${arr.code}</div>
-      <div class="subroute">${dep.name} → ${arr.name}</div>
+      <div class="route">${dep} → ${arr}</div>
+      <div class="subroute">${airline.name}</div>
 
       <div class="info">
         <div>
           <div class="label">DEPARTURE</div>
-          ${depTime}
+          ${time()}
         </div>
         <div>
           <div class="label">ARRIVAL</div>
-          ${arrTime}
+          ${time()}
         </div>
         <div>
           <div class="label">AIRCRAFT</div>
@@ -218,7 +205,7 @@ function generateFlights(count = 30) {
         </div>
         <div>
           <div class="label">GATE</div>
-          ${randomGate()}
+          ${gate()}
         </div>
       </div>
 
