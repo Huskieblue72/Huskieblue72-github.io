@@ -1,182 +1,139 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Alliance Flight Selector</title>
+<meta charset="UTF-8" />
+<title>Flight Assignment Board</title>
 
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      min-height: 100vh;
-      color: white;
-    }
+<style>
+* {
+  box-sizing: border-box;
+}
 
-    /* Blurry background image */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: url("background.jpg") center / cover no-repeat;
-      filter: blur(14px);
-      transform: scale(1.1);
-      z-index: -2;
-    }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: white;
+  background: radial-gradient(circle at top, #1c2238, #0a0d16);
+  padding: 30px;
+}
 
-    /* Dark overlay for readability */
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.6);
-      z-index: -1;
-    }
+/* Grid for ~30 cards */
+.flight-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
 
-    .box {
-      max-width: 450px;
-      margin: 80px auto;
-      background: rgba(21, 27, 46, 0.88);
-      backdrop-filter: blur(6px);
-      padding: 25px;
-      border-radius: 16px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
-    }
+/* Flight Card */
+.flight-card {
+  background: linear-gradient(180deg, #1b2138, #0f1426);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 20px 40px rgba(0,0,0,.6);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 
-    h2 {
-      text-align: center;
-      margin-bottom: 20px;
-    }
+/* Header */
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  opacity: .9;
+}
 
-    label {
-      display: block;
-      margin-top: 15px;
-      margin-bottom: 5px;
-    }
+.badge {
+  background: rgba(255,255,255,.12);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
 
-    select, button {
-      width: 100%;
-      padding: 10px;
-      border-radius: 6px;
-      border: none;
-      font-size: 15px;
-    }
+/* Route */
+.route {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: .5px;
+}
 
-    button {
-      margin-top: 20px;
-      background: #1e90ff;
-      color: white;
-      cursor: pointer;
-    }
+.subroute {
+  font-size: 13px;
+  opacity: .75;
+}
 
-    button:hover {
-      background: #3aa0ff;
-    }
-  </style>
+/* Info Grid */
+.info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  font-size: 13px;
+}
+
+.label {
+  opacity: .6;
+  font-size: 11px;
+}
+
+/* Status tags */
+.tags {
+  display: flex;
+  gap: 8px;
+}
+
+.tag {
+  background: rgba(255,255,255,.1);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+}
+
+/* Buttons */
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+}
+
+button {
+  flex: 1;
+  border: none;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 13px;
+  cursor: pointer;
+  color: white;
+}
+
+.accept {
+  background: linear-gradient(180deg, #3ecf6d, #2fa95a);
+}
+
+.push {
+  background: #2b314d;
+}
+
+.decline {
+  background: linear-gradient(180deg, #ff4b4b, #d93838);
+}
+
+button:hover {
+  filter: brightness(1.1);
+}
+</style>
 </head>
+
 <body>
 
-<div class="box">
-  <h2>Select Your Alliance Flight</h2>
-
-  <label for="airline">Airline</label>
-  <select id="airline">
-    <option value="AM">Americano</option>
-    <option value="BA">Britain Airways</option>
-    <option value="CP">Cafe Pacific</option>
-    <option value="IB">Ideria</option>
-    <option value="QA">Oantas</option>
-    <option value="QR">Oatar</option>
-  </select>
-
-  <label for="aircraft">Aircraft</label>
-  <select id="aircraft">
-    <option>A220</option>
-    <option>A320</option>
-    <option>A330</option>
-    <option>A340</option>
-    <option>A350</option>
-    <option>A380</option>
-    <option>ATR 72</option>
-    <option>B707</option>
-    <option>B727</option>
-    <option>B737</option>
-    <option>B747</option>
-    <option>B757</option>
-    <option>B767</option>
-    <option>B777</option>
-    <option>B787</option>
-    <option>CRJ700</option>
-    <option>Q400</option>
-    <option>CONCORDE</option>
-    <option>DC10</option>
-    <option>MD11</option>
-    <option>MD90</option>
-    <option>E190</option>
-    <option>LOCKHEED TRISTAR</option>
-  </select>
-
-  <label for="departure">Departure Airport</label>
-  <select id="departure">
-    <option>IRFD</option>
-    <option>IPPH</option>
-    <option>ITKO</option>
-    <option>ILAR</option>
-    <option>ISAU</option>
-    <option>IPAP</option>
-    <option>IMLR</option>
-    <option>IIAB</option>
-    <option>IGRV</option>
-    <option>IBTH</option>
-  </select>
-
-  <label for="arrival">Arrival Airport</label>
-  <select id="arrival">
-    <option>IRFD</option>
-    <option>IPPH</option>
-    <option>ITKO</option>
-    <option>ILAR</option>
-    <option>ISAU</option>
-    <option>IPAP</option>
-    <option>IMLR</option>
-    <option>IIAB</option>
-    <option>IGRV</option>
-    <option>IBTH</option>
-  </select>
-
-  <button onclick="fly()">Fly This Route</button>
-</div>
+<div class="flight-board" id="flightBoard"></div>
 
 <script>
-function fly() {
-  const airline = document.getElementById("airline").value;
-  const aircraft = document.getElementById("aircraft").value;
-  const dep = document.getElementById("departure").value;
-  const arr = document.getElementById("arrival").value;
+/* --- DATA (matches your existing structure) --- */
 
-  if (dep === arr) {
-    alert("Departure and arrival airports cannot be the same.");
-    return;
-  }
-
-  const command = `!claim ${airline} ${dep}-${arr} ${aircraft}`;
-
-  navigator.clipboard.writeText(command);
-
-  alert(
-    "Flight selected!\n\n" +
-    "Command copied to clipboard:\n" +
-    command + "\n\n" +
-    "Paste this into Discord to fly the route."
-  );
-}
-</script>
-
-</body>
-</html>
-<script>
 const airlines = [
+  { code: "BAW", name: "Britain Airways" },
   { code: "AM", name: "Americano" },
-  { code: "BA", name: "Britain Airways" },
   { code: "CP", name: "Cafe Pacific" },
   { code: "IB", name: "Ideria" },
   { code: "QA", name: "Oantas" },
@@ -187,57 +144,102 @@ const aircraft = [
   "A220","A320","A330","A340","A350","A380",
   "B707","B727","B737","B747","B757","B767",
   "B777","B787","CRJ700","Q400","E190",
-  "CONCORDE","DC10","MD11","MD90","LOCKHEED TRISTAR"
+  "DC10","MD11","MD90","LOCKHEED TRISTAR"
 ];
 
 const airports = [
-  "IRFD","IPPH","ITKO","ILAR","ISAU",
-  "IPAP","IMLR","IIAB","IGRV","IBTH"
+  { code: "IPPH", name: "Perth Island" },
+  { code: "IMLR", name: "Rockford Island" },
+  { code: "IRFD", name: "Redfield" },
+  { code: "ITKO", name: "Tokyo Intl" },
+  { code: "ILAR", name: "Larson Field" },
+  { code: "ISAU", name: "Saint Aurora" },
+  { code: "IPAP", name: "Papua Intl" },
+  { code: "IIAB", name: "IAB Airport" },
+  { code: "IGRV", name: "Greenville" },
+  { code: "IBTH", name: "Bathurst" }
 ];
 
-function randomItem(arr) {
-  return arr[Math.floor(Math.random() * arr.length)];
+/* --- HELPERS --- */
+
+const rand = arr => arr[Math.floor(Math.random() * arr.length)];
+
+function randomTime() {
+  const h = Math.floor(Math.random() * 24);
+  const m = Math.floor(Math.random() / 2 * 60);
+  return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
 }
 
-function generateFlights(count = 40) {
+function randomGate() {
+  return "G" + (Math.floor(Math.random() * 20) + 1);
+}
+
+/* --- GENERATE FLIGHTS --- */
+
+function generateFlights(count = 30) {
   const board = document.getElementById("flightBoard");
   board.innerHTML = "";
 
   for (let i = 0; i < count; i++) {
-    let dep = randomItem(airports);
+    let dep = rand(airports);
     let arr;
-    do {
-      arr = randomItem(airports);
-    } while (arr === dep);
+    do { arr = rand(airports); } while (arr.code === dep.code);
 
-    const al = randomItem(airlines);
-    const ac = randomItem(aircraft);
-    const command = `!claim ${al.code} ${dep}-${arr} ${ac}`;
+    const airline = rand(airlines);
+    const ac = rand(aircraft);
+    const flightNo = airline.code + (800 + i);
+
+    const depTime = randomTime();
+    const arrTime = randomTime();
 
     const card = document.createElement("div");
     card.className = "flight-card";
     card.innerHTML = `
-      <strong>${al.name}</strong>
-      ${dep} → ${arr}<br>
-      Aircraft: ${ac}
+      <div class="card-header">
+        <span class="badge">${flightNo}</span>
+        <span>Departs in ${Math.floor(Math.random()*30)+1}m</span>
+      </div>
+
+      <div class="route">${dep.code} → ${arr.code}</div>
+      <div class="subroute">${dep.name} → ${arr.name}</div>
+
+      <div class="info">
+        <div>
+          <div class="label">DEPARTURE</div>
+          ${depTime}
+        </div>
+        <div>
+          <div class="label">ARRIVAL</div>
+          ${arrTime}
+        </div>
+        <div>
+          <div class="label">AIRCRAFT</div>
+          ${ac}
+        </div>
+        <div>
+          <div class="label">GATE</div>
+          ${randomGate()}
+        </div>
+      </div>
+
+      <div class="tags">
+        <span class="tag">Major</span>
+        <span class="tag">Major</span>
+      </div>
+
+      <div class="actions">
+        <button class="accept">Accept</button>
+        <button class="push">Push Time</button>
+        <button class="decline">Decline</button>
+      </div>
     `;
-
-    card.onclick = () => {
-      navigator.clipboard.writeText(command);
-      alert(
-        "Flight selected!\n\n" +
-        "Command copied:\n" +
-        command
-      );
-
-      // Refresh flights after selection
-      generateFlights(40);
-    };
 
     board.appendChild(card);
   }
 }
 
-// Generate flights on page load
-generateFlights(40);
+generateFlights(30);
 </script>
+
+</body>
+</html>
