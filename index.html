@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
+<meta charset="UTF-8">
 <title>Flight Assignment Board</title>
 
 <style>
@@ -15,14 +15,14 @@ body {
   background: radial-gradient(circle at top, #1c2238, #0a0d16);
 }
 
-/* --- LAYOUT --- */
 .app {
   display: grid;
   grid-template-columns: 280px 1fr;
   min-height: 100vh;
 }
 
-/* --- SIDEBAR --- */
+/* ---------------- SIDEBAR ---------------- */
+
 .sidebar {
   background: linear-gradient(180deg, #14192e, #0b0f1d);
   padding: 20px;
@@ -31,7 +31,6 @@ body {
 
 .sidebar h3 {
   font-size: 12px;
-  letter-spacing: 1px;
   opacity: .6;
   margin-bottom: 10px;
 }
@@ -42,7 +41,6 @@ body {
   padding: 14px;
   margin-bottom: 12px;
   cursor: pointer;
-  transition: background .2s, box-shadow .2s;
 }
 
 .airline-item:hover {
@@ -51,7 +49,6 @@ body {
 
 .airline-item.active {
   background: linear-gradient(180deg, #2a3260, #1a2042);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.15);
 }
 
 .airline-name {
@@ -75,7 +72,8 @@ body {
   cursor: pointer;
 }
 
-/* --- BOARD --- */
+/* ---------------- MAIN ---------------- */
+
 .main {
   padding: 30px;
 }
@@ -86,7 +84,8 @@ body {
   gap: 20px;
 }
 
-/* --- CARD --- */
+/* ---------------- CARD ---------------- */
+
 .flight-card {
   background: linear-gradient(180deg, #1b2138, #0f1426);
   border-radius: 18px;
@@ -101,7 +100,6 @@ body {
   display: flex;
   justify-content: space-between;
   font-size: 13px;
-  opacity: .9;
 }
 
 .badge {
@@ -117,19 +115,19 @@ body {
 
 .subroute {
   font-size: 13px;
-  opacity: .75;
+  opacity: .7;
 }
 
 .info {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px 12px;
+  gap: 8px;
   font-size: 13px;
 }
 
 .label {
-  opacity: .6;
   font-size: 11px;
+  opacity: .6;
 }
 
 .actions {
@@ -140,19 +138,55 @@ body {
 
 button {
   flex: 1;
+  padding: 10px;
   border: none;
   border-radius: 10px;
-  padding: 10px;
-  font-size: 13px;
-  cursor: pointer;
   color: white;
+  cursor: pointer;
 }
 
 .accept { background: #3ecf6d; }
 .push { background: #2b314d; }
 .decline { background: #ff4b4b; }
 
-button:hover { filter: brightness(1.1); }
+/* ---------------- MAP MODAL ---------------- */
+
+#mapModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.8);
+  z-index: 1000;
+}
+
+#mapContainer {
+  position: relative;
+  width: 90%;
+  max-width: 1200px;
+  margin: 40px auto;
+}
+
+#mapImage {
+  width: 100%;
+  border-radius: 12px;
+}
+
+#mapCanvas {
+  position: absolute;
+  inset: 0;
+}
+
+.close-map {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #ff4b4b;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+}
 </style>
 </head>
 
@@ -170,50 +204,55 @@ button:hover { filter: brightness(1.1); }
   </main>
 </div>
 
+<!-- ---------------- MAP MODAL ---------------- -->
+<div id="mapModal">
+  <div id="mapContainer">
+    <img src="images/map.png" id="mapImage">
+    <canvas id="mapCanvas"></canvas>
+    <button class="close-map" onclick="closeMap()">Close</button>
+  </div>
+</div>
+
 <script>
-/* --- AIRLINES --- */
+/* ---------------- AIRLINES ---------------- */
+
 const airlines = [
-  {
-    name: "Americano",
-    callsign: "AAL",
-    aircraft: ["A320","A330","B737","B757","B767","B777","B787","CRJ700","E190"],
-    airports: ["IRFD","IPPH","ILAR","ITKO"]
-  },
-  {
-    name: "Britain Airways",
-    callsign: "BAW",
-    aircraft: ["A320","A350","A380","B737","B747","B757","B767","B777","B787","E190"],
-    airports: ["IRFD","IPPH","ILAR","ITKO"]
-  },
-  {
-    name: "Cafe Pacific",
-    callsign: "CPA",
-    aircraft: ["A330","A340","A350","B777"],
-    airports: ["IRFD","IPPH","ILAR","ITKO"]
-  },
-  {
-    name: "Ideria",
-    callsign: "IBE",
-    aircraft: ["A320","A330","A340","A350","B787"],
-    airports: ["IRFD","IPPH","ILAR","ITKO"]
-  },
-  {
-    name: "Oantas",
-    callsign: "QFA",
-    aircraft: ["A220","A320","A330","A350","A380","B737","B747","B787","E175"],
-    airports: ["IRFD","IPPH","ILAR","ITKO"]
-  },
-  {
-    name: "Oatar",
-    callsign: "QTR",
-    aircraft: ["A320","A330","A340","A350","A380","B737","B777","B787"],
-    airports: ["IRFD","IPPH","ILAR","ITKO"]
-  }
+  { name:"Americano", callsign:"AAL",
+    aircraft:["A320","A330","B737","B757","B767","B777","B787","CRJ700","E190"],
+    airports:["IRFD","IPPH","ILAR","ITKO"] },
+
+  { name:"Britain Airways", callsign:"BAW",
+    aircraft:["A320","A350","A380","B737","B747","B757","B767","B777","B787","E190"],
+    airports:["IRFD","IPPH","ILAR","ITKO"] },
+
+  { name:"Cafe Pacific", callsign:"CPA",
+    aircraft:["A330","A340","A350","B777"],
+    airports:["IRFD","IPPH","ILAR","ITKO"] },
+
+  { name:"Ideria", callsign:"IBE",
+    aircraft:["A320","A330","A340","A350","B787"],
+    airports:["IRFD","IPPH","ILAR","ITKO"] },
+
+  { name:"Oantas", callsign:"QFA",
+    aircraft:["A220","A320","A330","A350","A380","B737","B747","B787","E175"],
+    airports:["IRFD","IPPH","ILAR","ITKO"] },
+
+  { name:"Oatar", callsign:"QTR",
+    aircraft:["A320","A330","A340","A350","A380","B737","B777","B787"],
+    airports:["IRFD","IPPH","ILAR","ITKO"] }
 ];
 
-let selectedAirline = null;
+/* ---------------- AIRPORT PIXEL COORDS ---------------- */
+/* Adjust later if you want more accuracy */
 
-/* --- HELPERS --- */
+const airportCoords = {
+  IPPH: { x: 820, y: 380 },
+  ITKO: { x: 640, y: 90 },
+  IRFD: { x: 520, y: 420 },
+  ILAR: { x: 970, y: 520 }
+};
+
+let selectedAirline = null;
 const rand = arr => arr[Math.floor(Math.random() * arr.length)];
 
 function time() {
@@ -222,7 +261,8 @@ function time() {
   return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
 }
 
-/* --- SIDEBAR RENDER --- */
+/* ---------------- SIDEBAR ---------------- */
+
 function renderSidebar() {
   const list = document.getElementById("airlineList");
   list.innerHTML = "";
@@ -233,7 +273,6 @@ function renderSidebar() {
     div.innerHTML = `
       <div class="airline-name">${al.name}</div>
       <div class="airline-meta">ICAO • ${al.callsign}</div>
-      <div class="airline-meta">Airports: ${al.airports.join(", ")}</div>
     `;
     div.onclick = () => {
       selectedAirline = al;
@@ -244,22 +283,22 @@ function renderSidebar() {
   });
 }
 
-/* --- FLIGHTS --- */
+/* ---------------- FLIGHTS ---------------- */
+
 function generateFlights(count = 30) {
   const board = document.getElementById("flightBoard");
   board.innerHTML = "";
 
-  const source = selectedAirline ? [selectedAirline] : airlines;
+  const pool = selectedAirline ? [selectedAirline] : airlines;
 
   for (let i = 0; i < count; i++) {
-    const airline = rand(source);
-
-    let dep = rand(airline.airports);
+    const al = rand(pool);
+    let dep = rand(al.airports);
     let arr;
-    do { arr = rand(airline.airports); } while (arr === dep);
+    do { arr = rand(al.airports); } while (arr === dep);
 
-    const ac = rand(airline.aircraft);
-    const flight = airline.callsign + (1000 + Math.floor(Math.random() * 8000));
+    const ac = rand(al.aircraft);
+    const flight = al.callsign + (1000 + Math.floor(Math.random() * 8000));
 
     const card = document.createElement("div");
     card.className = "flight-card";
@@ -270,7 +309,7 @@ function generateFlights(count = 30) {
       </div>
 
       <div class="route">${dep} → ${arr}</div>
-      <div class="subroute">${airline.name}</div>
+      <div class="subroute">${al.name}</div>
 
       <div class="info">
         <div><div class="label">DEP</div>${time()}</div>
@@ -281,12 +320,55 @@ function generateFlights(count = 30) {
 
       <div class="actions">
         <button class="accept">Accept</button>
-        <button class="push">Push Time</button>
+        <button class="push">Push</button>
         <button class="decline">Decline</button>
       </div>
     `;
+
+    card.querySelector(".accept").onclick = () => {
+      showRouteMap(dep, arr);
+    };
+
     board.appendChild(card);
   }
+}
+
+/* ---------------- MAP ---------------- */
+
+function showRouteMap(dep, arr) {
+  const modal = document.getElementById("mapModal");
+  const img = document.getElementById("mapImage");
+  const canvas = document.getElementById("mapCanvas");
+  const ctx = canvas.getContext("2d");
+
+  modal.style.display = "block";
+
+  function draw() {
+    canvas.width = img.clientWidth;
+    canvas.height = img.clientHeight;
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    const from = airportCoords[dep];
+    const to = airportCoords[arr];
+    if (!from || !to) return;
+
+    const sx = canvas.width / img.naturalWidth;
+    const sy = canvas.height / img.naturalHeight;
+
+    ctx.strokeStyle = "#00d4ff";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(from.x * sx, from.y * sy);
+    ctx.lineTo(to.x * sx, to.y * sy);
+    ctx.stroke();
+  }
+
+  img.complete ? draw() : img.onload = draw;
+}
+
+function closeMap() {
+  document.getElementById("mapModal").style.display = "none";
 }
 
 function clearFilter() {
@@ -295,7 +377,8 @@ function clearFilter() {
   generateFlights();
 }
 
-/* --- INIT --- */
+/* ---------------- INIT ---------------- */
+
 renderSidebar();
 generateFlights();
 </script>
