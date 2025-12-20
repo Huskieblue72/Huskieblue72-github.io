@@ -13,15 +13,80 @@ body {
   font-family: "Segoe UI", system-ui, sans-serif;
   color: white;
   background: radial-gradient(circle at top, #1c2238, #0a0d16);
+}
+
+/* --- LAYOUT --- */
+.app {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: 100vh;
+}
+
+/* --- SIDEBAR --- */
+.sidebar {
+  background: linear-gradient(180deg, #14192e, #0b0f1d);
+  padding: 20px;
+  border-right: 1px solid rgba(255,255,255,.05);
+}
+
+.sidebar h3 {
+  font-size: 12px;
+  letter-spacing: 1px;
+  opacity: .6;
+  margin-bottom: 10px;
+}
+
+.airline-item {
+  background: rgba(255,255,255,.05);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: background .2s, box-shadow .2s;
+}
+
+.airline-item:hover {
+  background: rgba(255,255,255,.1);
+}
+
+.airline-item.active {
+  background: linear-gradient(180deg, #2a3260, #1a2042);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.15);
+}
+
+.airline-name {
+  font-weight: 600;
+}
+
+.airline-meta {
+  font-size: 12px;
+  opacity: .7;
+  margin-top: 4px;
+}
+
+.clear-btn {
+  margin-top: 20px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  background: #ff4b4b;
+  color: white;
+  cursor: pointer;
+}
+
+/* --- BOARD --- */
+.main {
   padding: 30px;
 }
 
 .flight-board {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 20px;
 }
 
+/* --- CARD --- */
 .flight-card {
   background: linear-gradient(180deg, #1b2138, #0f1426);
   border-radius: 18px;
@@ -67,18 +132,6 @@ body {
   font-size: 11px;
 }
 
-.tags {
-  display: flex;
-  gap: 8px;
-}
-
-.tag {
-  background: rgba(255,255,255,.1);
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 11px;
-}
-
 .actions {
   display: flex;
   gap: 10px;
@@ -95,9 +148,9 @@ button {
   color: white;
 }
 
-.accept { background: linear-gradient(180deg, #3ecf6d, #2fa95a); }
+.accept { background: #3ecf6d; }
 .push { background: #2b314d; }
-.decline { background: linear-gradient(180deg, #ff4b4b, #d93838); }
+.decline { background: #ff4b4b; }
 
 button:hover { filter: brightness(1.1); }
 </style>
@@ -105,11 +158,20 @@ button:hover { filter: brightness(1.1); }
 
 <body>
 
-<div class="flight-board" id="flightBoard"></div>
+<div class="app">
+  <aside class="sidebar">
+    <h3>SELECTED AIRLINE</h3>
+    <div id="airlineList"></div>
+    <button class="clear-btn" onclick="clearFilter()">Show All</button>
+  </aside>
+
+  <main class="main">
+    <div class="flight-board" id="flightBoard"></div>
+  </main>
+</div>
 
 <script>
-/* ---------------- AIRLINE DEFINITIONS ---------------- */
-
+/* --- AIRLINES --- */
 const airlines = [
   {
     name: "Americano",
@@ -149,8 +211,9 @@ const airlines = [
   }
 ];
 
-/* ---------------- HELPERS ---------------- */
+let selectedAirline = null;
 
+/* --- HELPERS --- */
 const rand = arr => arr[Math.floor(Math.random() * arr.length)];
 
 function time() {
@@ -159,31 +222,50 @@ function time() {
   return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
 }
 
-function gate() {
-  return "G" + (Math.floor(Math.random() * 20) + 1);
+/* --- SIDEBAR RENDER --- */
+function renderSidebar() {
+  const list = document.getElementById("airlineList");
+  list.innerHTML = "";
+
+  airlines.forEach(al => {
+    const div = document.createElement("div");
+    div.className = "airline-item" + (selectedAirline === al ? " active" : "");
+    div.innerHTML = `
+      <div class="airline-name">${al.name}</div>
+      <div class="airline-meta">ICAO • ${al.callsign}</div>
+      <div class="airline-meta">Airports: ${al.airports.join(", ")}</div>
+    `;
+    div.onclick = () => {
+      selectedAirline = al;
+      renderSidebar();
+      generateFlights();
+    };
+    list.appendChild(div);
+  });
 }
 
-/* ---------------- GENERATOR ---------------- */
-
+/* --- FLIGHTS --- */
 function generateFlights(count = 30) {
   const board = document.getElementById("flightBoard");
   board.innerHTML = "";
 
+  const source = selectedAirline ? [selectedAirline] : airlines;
+
   for (let i = 0; i < count; i++) {
-    const airline = rand(airlines);
+    const airline = rand(source);
 
     let dep = rand(airline.airports);
     let arr;
     do { arr = rand(airline.airports); } while (arr === dep);
 
     const ac = rand(airline.aircraft);
-    const flightNo = airline.callsign + (Math.floor(1000 + Math.random() * 8000));
+    const flight = airline.callsign + (1000 + Math.floor(Math.random() * 8000));
 
     const card = document.createElement("div");
     card.className = "flight-card";
     card.innerHTML = `
       <div class="card-header">
-        <span class="badge">${flightNo}</span>
+        <span class="badge">${flight}</span>
         <span>Departs in ${Math.floor(Math.random()*30)+1}m</span>
       </div>
 
@@ -191,27 +273,10 @@ function generateFlights(count = 30) {
       <div class="subroute">${airline.name}</div>
 
       <div class="info">
-        <div>
-          <div class="label">DEPARTURE</div>
-          ${time()}
-        </div>
-        <div>
-          <div class="label">ARRIVAL</div>
-          ${time()}
-        </div>
-        <div>
-          <div class="label">AIRCRAFT</div>
-          ${ac}
-        </div>
-        <div>
-          <div class="label">GATE</div>
-          ${gate()}
-        </div>
-      </div>
-
-      <div class="tags">
-        <span class="tag">Major</span>
-        <span class="tag">Major</span>
+        <div><div class="label">DEP</div>${time()}</div>
+        <div><div class="label">ARR</div>${time()}</div>
+        <div><div class="label">AIRCRAFT</div>${ac}</div>
+        <div><div class="label">GATE</div>G${Math.floor(Math.random()*20)+1}</div>
       </div>
 
       <div class="actions">
@@ -220,12 +285,19 @@ function generateFlights(count = 30) {
         <button class="decline">Decline</button>
       </div>
     `;
-
     board.appendChild(card);
   }
 }
 
-generateFlights(30);
+function clearFilter() {
+  selectedAirline = null;
+  renderSidebar();
+  generateFlights();
+}
+
+/* --- INIT --- */
+renderSidebar();
+generateFlights();
 </script>
 
 </body>
