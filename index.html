@@ -2,385 +2,222 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Flight Assignment Board</title>
+<title>Airport Map Calibration</title>
 
 <style>
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  min-height: 100vh;
   font-family: "Segoe UI", system-ui, sans-serif;
-  color: white;
   background: radial-gradient(circle at top, #1c2238, #0a0d16);
+  color: white;
 }
 
-.app {
-  display: grid;
-  grid-template-columns: 280px 1fr;
-  min-height: 100vh;
-}
+/* -------- Layout -------- */
 
-/* ---------------- SIDEBAR ---------------- */
-
-.sidebar {
-  background: linear-gradient(180deg, #14192e, #0b0f1d);
+.wrapper {
   padding: 20px;
-  border-right: 1px solid rgba(255,255,255,.05);
+  max-width: 1400px;
+  margin: auto;
 }
 
-.sidebar h3 {
-  font-size: 12px;
-  opacity: .6;
+h1 {
+  font-size: 20px;
   margin-bottom: 10px;
 }
 
-.airline-item {
-  background: rgba(255,255,255,.05);
-  border-radius: 14px;
-  padding: 14px;
-  margin-bottom: 12px;
-  cursor: pointer;
+.instructions {
+  font-size: 14px;
+  opacity: .85;
+  margin-bottom: 14px;
 }
 
-.airline-item:hover {
-  background: rgba(255,255,255,.1);
-}
-
-.airline-item.active {
-  background: linear-gradient(180deg, #2a3260, #1a2042);
-}
-
-.airline-name {
-  font-weight: 600;
-}
-
-.airline-meta {
-  font-size: 12px;
-  opacity: .7;
-  margin-top: 4px;
-}
-
-.clear-btn {
-  margin-top: 20px;
-  width: 100%;
-  padding: 10px;
-  border-radius: 10px;
-  border: none;
-  background: #ff4b4b;
-  color: white;
-  cursor: pointer;
-}
-
-/* ---------------- MAIN ---------------- */
-
-.main {
-  padding: 30px;
-}
-
-.flight-board {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 20px;
-}
-
-/* ---------------- CARD ---------------- */
-
-.flight-card {
-  background: linear-gradient(180deg, #1b2138, #0f1426);
-  border-radius: 18px;
-  padding: 18px;
-  box-shadow: 0 20px 40px rgba(0,0,0,.6);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-}
-
-.badge {
-  background: rgba(255,255,255,.12);
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-
-.route {
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.subroute {
-  font-size: 13px;
-  opacity: .7;
-}
-
-.info {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  font-size: 13px;
-}
-
-.label {
-  font-size: 11px;
-  opacity: .6;
-}
-
-.actions {
+.controls {
   display: flex;
   gap: 10px;
-  margin-top: auto;
+  margin-bottom: 14px;
 }
 
 button {
-  flex: 1;
-  padding: 10px;
+  padding: 8px 14px;
+  border-radius: 8px;
   border: none;
-  border-radius: 10px;
-  color: white;
   cursor: pointer;
+  color: white;
+  font-size: 13px;
 }
 
-.accept { background: #3ecf6d; }
-.push { background: #2b314d; }
-.decline { background: #ff4b4b; }
+.start { background: #3ecf6d; }
+.save  { background: #2b9cff; }
+.reset { background: #ffb020; }
+.clear { background: #ff4b4b; }
 
-/* ---------------- MAP MODAL ---------------- */
+/* -------- Map -------- */
 
-#mapModal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.8);
-  z-index: 1000;
-}
-
-#mapContainer {
+.map-container {
   position: relative;
-  width: 90%;
-  max-width: 1200px;
-  margin: 40px auto;
+  display: inline-block;
+  width: 100%;
 }
 
 #mapImage {
   width: 100%;
+  display: block;
   border-radius: 12px;
 }
 
 #mapCanvas {
   position: absolute;
   inset: 0;
+  cursor: crosshair;
 }
 
-.close-map {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background: #ff4b4b;
-  border: none;
-  padding: 8px 14px;
+/* -------- Output -------- */
+
+.output {
+  margin-top: 16px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  background: rgba(0,0,0,.4);
+  padding: 12px;
   border-radius: 8px;
-  color: white;
-  cursor: pointer;
+  white-space: pre-wrap;
 }
 </style>
 </head>
 
 <body>
 
-<div class="app">
-  <aside class="sidebar">
-    <h3>SELECTED AIRLINE</h3>
-    <div id="airlineList"></div>
-    <button class="clear-btn" onclick="clearFilter()">Show All</button>
-  </aside>
+<div class="wrapper">
+  <h1>Airport Map Calibration Tool</h1>
 
-  <main class="main">
-    <div class="flight-board" id="flightBoard"></div>
-  </main>
-</div>
+  <div class="instructions">
+    1️⃣ Click <b>Start Calibration</b><br>
+    2️⃣ Enter an airport ICAO code (e.g. IPPH)<br>
+    3️⃣ Click exactly on the airport location on the map<br>
+    4️⃣ Repeat for all airports<br>
+    5️⃣ Click <b>Save</b> and copy the JSON below
+  </div>
 
-<!-- ---------------- MAP MODAL ---------------- -->
-<div id="mapModal">
-  <div id="mapContainer">
+  <div class="controls">
+    <button class="start" onclick="startCalibration()">Start Calibration</button>
+    <button class="save" onclick="saveCoords()">Save</button>
+    <button class="reset" onclick="resetSession()">Reset Session</button>
+    <button class="clear" onclick="clearStored()">Clear Stored</button>
+  </div>
+
+  <div class="map-container">
     <img src="images/map.png" id="mapImage">
     <canvas id="mapCanvas"></canvas>
-    <button class="close-map" onclick="closeMap()">Close</button>
   </div>
+
+  <div class="output" id="output"></div>
 </div>
 
 <script>
-/* ---------------- AIRLINES ---------------- */
+/* ---------------- State ---------------- */
 
-const airlines = [
-  { name:"Americano", callsign:"AAL",
-    aircraft:["A320","A330","B737","B757","B767","B777","B787","CRJ700","E190"],
-    airports:["IRFD","IPPH","ILAR","ITKO"] },
+let airportCoords = JSON.parse(localStorage.getItem("airportCoords") || "{}");
+let calibrating = false;
+let currentAirport = null;
 
-  { name:"Britain Airways", callsign:"BAW",
-    aircraft:["A320","A350","A380","B737","B747","B757","B767","B777","B787","E190"],
-    airports:["IRFD","IPPH","ILAR","ITKO"] },
+const img = document.getElementById("mapImage");
+const canvas = document.getElementById("mapCanvas");
+const ctx = canvas.getContext("2d");
+const output = document.getElementById("output");
 
-  { name:"Cafe Pacific", callsign:"CPA",
-    aircraft:["A330","A340","A350","B777"],
-    airports:["IRFD","IPPH","ILAR","ITKO"] },
+/* ---------------- Helpers ---------------- */
 
-  { name:"Ideria", callsign:"IBE",
-    aircraft:["A320","A330","A340","A350","B787"],
-    airports:["IRFD","IPPH","ILAR","ITKO"] },
-
-  { name:"Oantas", callsign:"QFA",
-    aircraft:["A220","A320","A330","A350","A380","B737","B747","B787","E175"],
-    airports:["IRFD","IPPH","ILAR","ITKO"] },
-
-  { name:"Oatar", callsign:"QTR",
-    aircraft:["A320","A330","A340","A350","A380","B737","B777","B787"],
-    airports:["IRFD","IPPH","ILAR","ITKO"] }
-];
-
-/* ---------------- AIRPORT PIXEL COORDS ---------------- */
-/* Adjust later if you want more accuracy */
-
-const airportCoords = {
-  IPPH: { x: 820, y: 380 },
-  ITKO: { x: 640, y: 90 },
-  IRFD: { x: 520, y: 420 },
-  ILAR: { x: 970, y: 520 }
-};
-
-let selectedAirline = null;
-const rand = arr => arr[Math.floor(Math.random() * arr.length)];
-
-function time() {
-  const h = Math.floor(Math.random() * 24);
-  const m = Math.floor(Math.random() / 2 * 60);
-  return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`;
+function resizeCanvas() {
+  canvas.width = img.clientWidth;
+  canvas.height = img.clientHeight;
+  draw();
 }
 
-/* ---------------- SIDEBAR ---------------- */
-
-function renderSidebar() {
-  const list = document.getElementById("airlineList");
-  list.innerHTML = "";
-
-  airlines.forEach(al => {
-    const div = document.createElement("div");
-    div.className = "airline-item" + (selectedAirline === al ? " active" : "");
-    div.innerHTML = `
-      <div class="airline-name">${al.name}</div>
-      <div class="airline-meta">ICAO • ${al.callsign}</div>
-    `;
-    div.onclick = () => {
-      selectedAirline = al;
-      renderSidebar();
-      generateFlights();
-    };
-    list.appendChild(div);
-  });
+function canvasToNatural(x, y) {
+  return {
+    x: Math.round(x * (img.naturalWidth / canvas.width)),
+    y: Math.round(y * (img.naturalHeight / canvas.height))
+  };
 }
 
-/* ---------------- FLIGHTS ---------------- */
-
-function generateFlights(count = 30) {
-  const board = document.getElementById("flightBoard");
-  board.innerHTML = "";
-
-  const pool = selectedAirline ? [selectedAirline] : airlines;
-
-  for (let i = 0; i < count; i++) {
-    const al = rand(pool);
-    let dep = rand(al.airports);
-    let arr;
-    do { arr = rand(al.airports); } while (arr === dep);
-
-    const ac = rand(al.aircraft);
-    const flight = al.callsign + (1000 + Math.floor(Math.random() * 8000));
-
-    const card = document.createElement("div");
-    card.className = "flight-card";
-    card.innerHTML = `
-      <div class="card-header">
-        <span class="badge">${flight}</span>
-        <span>Departs in ${Math.floor(Math.random()*30)+1}m</span>
-      </div>
-
-      <div class="route">${dep} → ${arr}</div>
-      <div class="subroute">${al.name}</div>
-
-      <div class="info">
-        <div><div class="label">DEP</div>${time()}</div>
-        <div><div class="label">ARR</div>${time()}</div>
-        <div><div class="label">AIRCRAFT</div>${ac}</div>
-        <div><div class="label">GATE</div>G${Math.floor(Math.random()*20)+1}</div>
-      </div>
-
-      <div class="actions">
-        <button class="accept">Accept</button>
-        <button class="push">Push</button>
-        <button class="decline">Decline</button>
-      </div>
-    `;
-
-    card.querySelector(".accept").onclick = () => {
-      showRouteMap(dep, arr);
-    };
-
-    board.appendChild(card);
-  }
+function naturalToCanvas(p) {
+  return {
+    x: p.x * (canvas.width / img.naturalWidth),
+    y: p.y * (canvas.height / img.naturalHeight)
+  };
 }
 
-/* ---------------- MAP ---------------- */
+/* ---------------- Draw ---------------- */
 
-function showRouteMap(dep, arr) {
-  const modal = document.getElementById("mapModal");
-  const img = document.getElementById("mapImage");
-  const canvas = document.getElementById("mapCanvas");
-  const ctx = canvas.getContext("2d");
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  modal.style.display = "block";
-
-  function draw() {
-    canvas.width = img.clientWidth;
-    canvas.height = img.clientHeight;
-
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-
-    const from = airportCoords[dep];
-    const to = airportCoords[arr];
-    if (!from || !to) return;
-
-    const sx = canvas.width / img.naturalWidth;
-    const sy = canvas.height / img.naturalHeight;
-
-    ctx.strokeStyle = "#00d4ff";
-    ctx.lineWidth = 3;
+  for (const [code, p] of Object.entries(airportCoords)) {
+    const c = naturalToCanvas(p);
+    ctx.fillStyle = "#ffffff";
     ctx.beginPath();
-    ctx.moveTo(from.x * sx, from.y * sy);
-    ctx.lineTo(to.x * sx, to.y * sy);
-    ctx.stroke();
+    ctx.arc(c.x, c.y, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = "12px Segoe UI";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(code, c.x + 6, c.y - 6);
   }
 
-  img.complete ? draw() : img.onload = draw;
+  output.textContent =
+    "airportCoords = " +
+    JSON.stringify(airportCoords, null, 2);
 }
 
-function closeMap() {
-  document.getElementById("mapModal").style.display = "none";
+/* ---------------- Controls ---------------- */
+
+function startCalibration() {
+  calibrating = true;
+  currentAirport = prompt("Enter airport ICAO code (e.g. IPPH):");
+  if (!currentAirport) calibrating = false;
 }
 
-function clearFilter() {
-  selectedAirline = null;
-  renderSidebar();
-  generateFlights();
+function saveCoords() {
+  localStorage.setItem("airportCoords", JSON.stringify(airportCoords));
+  alert("Saved to localStorage.\n\nCopy the JSON below into your main branch.");
 }
 
-/* ---------------- INIT ---------------- */
+function resetSession() {
+  airportCoords = {};
+  draw();
+}
 
-renderSidebar();
-generateFlights();
+function clearStored() {
+  localStorage.removeItem("airportCoords");
+  alert("Cleared localStorage");
+}
+
+/* ---------------- Click Handler ---------------- */
+
+canvas.addEventListener("click", e => {
+  if (!calibrating || !currentAirport) return;
+
+  const rect = canvas.getBoundingClientRect();
+  const cx = e.clientX - rect.left;
+  const cy = e.clientY - rect.top;
+
+  const natural = canvasToNatural(cx, cy);
+  airportCoords[currentAirport.toUpperCase()] = natural;
+
+  calibrating = false;
+  currentAirport = null;
+  draw();
+});
+
+/* ---------------- Init ---------------- */
+
+if (img.complete) resizeCanvas();
+else img.onload = resizeCanvas;
+
+window.addEventListener("resize", resizeCanvas);
+draw();
 </script>
 
 </body>
